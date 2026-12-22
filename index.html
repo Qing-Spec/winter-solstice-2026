@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>冬至 · 昼短夜长，暖意归心</title>
+  <meta property="og:title" content="冬至 · 昼短夜长，暖意归心" />
+  <meta property="og:description" content="点亮祈福孔明灯、尝冬至饺子/汤圆开彩蛋、点梅九九消寒、定制专属高清冬至贺卡。" />
+  <meta property="og:type" content="website" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #091124;
+      color: #fdf6e3;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .font-serif-cn {
+      font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "KaiTi", "Kaiti SC", Georgia, serif;
+    }
+    .glass-panel {
+      background: rgba(13, 21, 42, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 224, 166, 0.2);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.12);
+    }
+    .dawn-theme .glass-panel {
+      background: rgba(45, 26, 36, 0.56);
+      border-color: rgba(255, 212, 180, 0.28);
+    }
+    .seal-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 2px solid #d44137;
+      border-radius: 5px;
+      color: #d44137;
+      background: rgba(212, 65, 55, 0.08);
+      font-weight: 700;
+      line-height: 1.05;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      transform: rotate(-4deg);
+      box-shadow: inset 0 0 6px rgba(212, 65, 55, 0.15);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes steamRise {
+      0% { transform: translateY(0) scaleX(1); opacity: 0; }
+      35% { opacity: 0.7; }
+      100% { transform: translateY(-28px) scaleX(1.3); opacity: 0; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(245, 185, 99, 0.35); }
+      50% { box-shadow: 0 0 28px rgba(245, 185, 99, 0.7); }
+    }
+    .float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
+    .fade-up { animation: fadeUp 0.5s ease-out both; }
+    .pulse-glow { animation: pulseGlow 2.8s ease-in-out infinite; }
+    .steam-line {
+      animation: steamRise 2.4s ease-in-out infinite;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .petal-btn {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.35s ease, filter 0.35s ease;
+      transform-origin: 100px 100px;
+      cursor: pointer;
+    }
+    .petal-btn:hover { filter: brightness(1.2); }
+    .btn-warm {
+      background: linear-gradient(135deg, #f3be6b 0%, #e07b42 100%);
+      color: #24130a;
+      font-weight: 600;
+    }
+    .btn-warm:hover { filter: brightness(1.08); }
+    .btn-crimson {
+      background: linear-gradient(135deg, #e05a47 0%, #b32d26 100%);
+      color: #fff6e8;
+      font-weight: 600;
+    }
+    .btn-crimson:hover { filter: brightness(1.08); }
+    input::placeholder, textarea::placeholder { color: rgba(253, 246, 227, 0.45); }
+    .vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+  </style>
+</head>
+<body class="relative select-none overflow-hidden">
+
+  <!-- Full-screen Interactive Winter Night Sky Canvas -->
+  <canvas id="skyCanvas" class="fixed inset-0 w-full h-full block z-0 cursor-crosshair"></canvas>
+
+  <!-- Subtle Corner Top Bar -->
+  <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-3 sm:px-6 py-3 pointer-events-none">
+    <div class="pointer-events-auto flex items-center gap-2.5 glass-panel rounded-full px-3.5 py-1.5">
+      <span class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+      <span class="font-serif-cn text-xs sm:text-sm tracking-widest text-amber-100">丙午 · 冬至</span>
+      <span class="hidden sm:inline text-xs text-amber-200/70 border-l border-amber-200/20 pl-2">12月22日 · 阳生春渐近</span>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+      <!-- Warmth Counter -->
+      <div class="hidden sm:flex items-center gap-1.5 glass-panel rounded-full px-3 py-1.5 text-xs text-amber-100">
+        <span>🔥</span>
+        <span class="text-amber-200/75">暖意</span>
+        <span id="warmthScore" class="font-mono font-bold text-amber-300 tabular-nums">12</span>
+      </div>
+      <!-- Theme Switch -->
+      <button id="themeToggleBtn" title="切换雪夜 / 梅园晨曦" class="glass-panel rounded-full w-9 h-9 flex items-center justify-center text-sm hover:scale-105 transition">
+        <span id="themeIcon">🌙</span>
+      </button>
+      <!-- Ambient Music Switch -->
+      <button id="musicToggleBtn" title="开启/关闭冬至古韵轻音乐" class="glass-panel rounded-full px-3 h-9 flex items-center gap-1.5 text-xs text-amber-100 hover:scale-105 transition">
+        <span id="musicIcon">🔇</span>
+        <span class="hidden sm:inline" id="musicLabel">古韵</span>
+      </button>
+      <!-- Hide/Show UI (Pure Snow Mode) -->
+      <button id="zenToggleBtn" title="纯享雪景" class="glass-panel rounded-full w-9 h-9 flex items-center justify-center text-xs text-amber-100 hover:scale-105 transition">
+        <span id="zenIcon">👁</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage Content (Switches smoothly by bottom dock tab) -->
+  <main id="mainStage" class="fixed inset-0 z-10 flex flex-col items-center justify-center px-3 sm:px-6 pt-16 pb-24 pointer-events-none">
+
+    <!-- View 1: Hero & Greeting (Home) -->
+    <section id="view-home" class="view-section pointer-events-auto w-full max-w-2xl flex flex-col items-center text-center fade-up">
+      <!-- Decorative Seal & Subtitle -->
+      <div class="flex items-center gap-3 mb-3">
+        <div class="seal-stamp font-serif-cn">冬至</div>
+        <div class="text-left">
+          <div class="text-xs tracking-[0.25em] text-amber-200/80 uppercase">Winter Solstice · 2026</div>
+          <div id="heroGreetingTag" class="text-xs text-amber-100/90 font-serif-cn">致 <span id="heroTo" class="text-amber-300 font-semibold">亲爱的你</span></div>
+        </div>
+      </div>
+
+      <!-- Main Poetic Headline -->
+      <h1 class="font-serif-cn text-4xl sm:text-6xl font-bold tracking-[0.14em] text-amber-50 drop-shadow-[0_6px_28px_rgba(245,185,99,0.35)] leading-tight">
+        昼短夜长<br class="sm:hidden" /><span class="hidden sm:inline"> · </span>暖意归心
+      </h1>
+
+      <p id="heroBlessing" class="font-serif-cn text-sm sm:text-base text-amber-100/90 leading-relaxed max-w-lg mt-4 mb-6 px-2 drop-shadow">
+        天时人事日相催，冬至阳生春又来。<br />
+        愿你冬日有热粥与灯光，岁末有团圆与安康。
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <button data-goto="lantern" class="btn-warm pulse-glow px-5 py-2.5 rounded-full text-xs sm:text-sm flex items-center gap-1.5 shadow-lg hover:scale-105 transition">
+          <span>🏮</span><span>放飞祈福灯</span>
+        </button>
+        <button data-goto="food" class="glass-panel px-4 py-2.5 rounded-full text-xs sm:text-sm text-amber-100 hover:bg-amber-400/20 flex items-center gap-1.5 hover:scale-105 transition">
+          <span>🥟</span><span>尝冬至饺子/汤圆</span>
+        </button>
+        <button data-goto="card" class="glass-panel px-4 py-2.5 rounded-full text-xs sm:text-sm text-amber-100 hover:bg-amber-400/20 flex items-center gap-1.5 hover:scale-105 transition">
+          <span>📜</span><span>定制专属贺卡</span>
+        </button>
+      </div>
+
+      <!-- Subtle Interactive Tip -->
+      <div class="mt-6 text-xs text-amber-100/60 flex items-center gap-2">
+        <span>✨ 轻点夜空绽放星光 · 点击飘浮的孔明灯可查看心愿</span>
+      </div>
+    </section>
+
+    <!-- View 2: Sky Lantern Wish Studio -->
+    <section id="view-lantern" class="view-section hidden pointer-events-auto w-full max-w-lg glass-panel rounded-3xl p-4 sm:p-6 fade-up">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="font-serif-cn text-lg sm:text-xl font-bold text-amber-100">🏮 放飞一盏冬至祈福灯</h2>
+          <p class="text-xs text-amber-200/70">写下你的心愿，灯火会携着祝福升入漫天飞雪</p>
+        </div>
+        <span class="text-xs font-mono text-amber-300 bg-amber-400/15 border border-amber-300/25 px-2.5 py-1 rounded-full">天际 <span id="lanternCount">0</span> 盏</span>
+      </div>
+
+      <div class="space-y-3">
+        <textarea id="wishInput" maxlength="40" rows="2" placeholder="写下你的冬至愿望（例如：愿家人平安顺遂，明年万事胜意）"
+          class="w-full rounded-2xl bg-black/25 border border-amber-200/25 px-3.5 py-2.5 text-sm text-amber-50 outline-none focus:border-amber-300/70 resize-none"></textarea>
+
+        <!-- Quick Wish Presets -->
+        <div class="flex flex-wrap gap-1.5">
+          <button class="wish-preset text-xs px-2.5 py-1 rounded-full bg-amber-200/10 border border-amber-200/20 text-amber-100 hover:bg-amber-300/25 transition">岁岁平安</button>
+          <button class="wish-preset text-xs px-2.5 py-1 rounded-full bg-amber-200/10 border border-amber-200/20 text-amber-100 hover:bg-amber-300/25 transition">所愿皆所得</button>
+          <button class="wish-preset text-xs px-2.5 py-1 rounded-full bg-amber-200/10 border border-amber-200/20 text-amber-100 hover:bg-amber-300/25 transition">家人康健喜乐</button>
+          <button class="wish-preset text-xs px-2.5 py-1 rounded-full bg-amber-200/10 border border-amber-200/20 text-amber-100 hover:bg-amber-300/25 transition">学业事业顺利</button>
+          <button class="wish-preset text-xs px-2.5 py-1 rounded-full bg-amber-200/10 border border-amber-200/20 text-amber-100 hover:bg-amber-300/25 transition">财源广进</button>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="launchLanternBtn" class="flex-1 btn-crimson py-2.5 rounded-2xl text-sm shadow-lg hover:brightness-110 transition">
+            点火升空 · 放飞心愿
+          </button>
+          <button id="launchBurstBtn" title="放飞三盏祝福灯" class="glass-panel px-3.5 py-2.5 rounded-2xl text-xs text-amber-200 hover:bg-amber-300/20 transition whitespace-nowrap">
+            ✨ 连放三盏
+          </button>
+        </div>
+
+        <div id="lanternHint" class="text-xs text-amber-200/65 text-center pt-1">
+          放飞后可随时轻点夜空中漂浮的灯笼阅读祝福
+        </div>
+      </div>
+    </section>
+
+    <!-- View 3: North vs South Food Lucky Draw (Dumplings & Tangyuan) -->
+    <section id="view-food" class="view-section hidden pointer-events-auto w-full max-w-xl glass-panel rounded-3xl p-4 sm:p-6 fade-up">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-serif-cn text-lg sm:text-xl font-bold text-amber-100">🥟 南北冬至味 · 暖心开彩蛋</h2>
+          <p class="text-xs text-amber-200/70">点击碗中热气腾腾的美食，咬开专属冬至好运</p>
+        </div>
+        <div class="flex items-center bg-black/25 p-1 rounded-full border border-amber-200/20 text-xs">
+          <button data-food-mode="dumpling" class="food-mode-btn px-3 py-1 rounded-full transition bg-amber-400/90 text-amber-950 font-semibold">北方饺子</button>
+          <button data-food-mode="tangyuan" class="food-mode-btn px-3 py-1 rounded-full transition text-amber-100">南方汤圆</button>
+        </div>
+      </div>
+
+      <!-- Steaming Interactive Bowl -->
+      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+        <button id="scoopFoodBtn" class="relative group shrink-0 w-40 h-40 rounded-full bg-gradient-to-b from-amber-200/15 to-amber-500/5 border border-amber-200/25 flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition">
+          <!-- Steam SVG -->
+          <svg class="absolute -top-3 w-20 h-10 text-amber-100/70 pointer-events-none" viewBox="0 0 80 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path class="steam-line" d="M22 34 C18 22, 26 16, 22 6" style="animation-delay:0s" />
+            <path class="steam-line" d="M40 34 C36 20, 44 14, 40 4" style="animation-delay:0.6s" />
+            <path class="steam-line" d="M58 34 C54 22, 62 16, 58 6" style="animation-delay:1.2s" />
+          </svg>
+          <span id="foodEmoji" class="text-6xl drop-shadow-lg float-slow">🥟</span>
+          <span class="text-xs text-amber-200 mt-2 font-medium group-hover:text-amber-100">轻点咬开好运</span>
+        </button>
+
+        <div class="flex-1 min-w-0 w-full space-y-3 text-center sm:text-left">
+          <div id="foodResultBox" class="rounded-2xl bg-black/25 border border-amber-200/20 p-4 min-h-[104px] flex flex-col justify-center">
+            <div id="foodFlavorTitle" class="font-serif-cn text-base font-bold text-amber-300">冬至不端饺子碗，冻掉耳朵没人管</div>
+            <div id="foodFlavorDesc" class="text-xs sm:text-sm text-amber-100/85 mt-1.5 leading-relaxed">点击左侧热碗，随机尝一颗蕴藏冬至彩蛋的美味，收集全部 5 种好运馅料！</div>
+          </div>
+
+          <!-- Collection Progress -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-amber-200/75">
+              <span id="foodCollectLabel">已解锁彩蛋馅料</span>
+              <span id="foodCollectCount" class="font-mono text-amber-300">0 / 5</span>
+            </div>
+            <div id="foodBadges" class="flex flex-wrap justify-center sm:justify-start gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 4: Traditional Nine-Nine Plum Blossom Chart (九九消寒图) -->
+    <section id="view-plum" class="view-section hidden pointer-events-auto w-full max-w-lg glass-panel rounded-3xl p-4 sm:p-6 fade-up">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-serif-cn text-lg sm:text-xl font-bold text-amber-100">🌸 九九消寒 · 点梅迎春</h2>
+          <p class="text-xs text-amber-200/70">古人自冬至起每日点染一瓣梅花，九瓣红尽，便知春深</p>
+        </div>
+        <button id="resetPlumBtn" class="text-xs px-2.5 py-1 rounded-full bg-amber-200/10 border border-amber-200/20 text-amber-200 hover:bg-amber-300/20">重置</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-4">
+        <div class="relative w-48 h-48 shrink-0 flex items-center justify-center">
+          <svg id="plumSvg" viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_0_24px_rgba(224,90,71,0.28)]"></svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span id="plumCenterCount" class="font-serif-cn text-xl font-bold text-amber-100">0/9</span>
+            <span class="text-xs text-amber-200/70">九数</span>
+          </div>
+        </div>
+
+        <div class="flex-1 min-w-0 space-y-2.5 text-center sm:text-left">
+          <div id="plumStageLabel" class="inline-block text-xs px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-300/30 text-rose-200 font-serif-cn">
+            待点第一九 · 寒意初凝
+          </div>
+          <p id="plumPoem" class="font-serif-cn text-sm text-amber-100/90 leading-relaxed">
+            一九二九不出手，三九四九冰上走。<br />
+            轻点每片花瓣，亲手将冬夜染成早春红梅。
+          </p>
+          <div class="text-xs text-amber-200/65">
+            点亮全部 9 瓣将触发 <span class="text-amber-300 font-medium">「春风迎春 · 漫天花雨」</span> 彩蛋！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 5: Custom Greeting Card Studio + High-Res PNG Export -->
+    <section id="view-card" class="view-section hidden pointer-events-auto w-full max-w-3xl glass-panel rounded-3xl p-4 sm:p-6 fade-up max-h-[76vh] overflow-y-auto no-scrollbar">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-start">
+        <!-- Controls -->
+        <div class="space-y-3">
+          <div>
+            <h2 class="font-serif-cn text-lg font-bold text-amber-100">📜 专属冬至贺卡工坊</h2>
+            <p class="text-xs text-amber-200/70">一键生成高清图片或专属分享链接，送给你在意的人</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-amber-200/75 mb-1">送给谁 (To)</label>
+              <input id="cardTo" type="text" maxlength="16" value="亲爱的你"
+                class="w-full rounded-xl bg-black/25 border border-amber-200/25 px-3 py-2 text-xs text-amber-50 outline-none focus:border-amber-300" />
+            </div>
+            <div>
+              <label class="block text-xs text-amber-200/75 mb-1">落款 (From)</label>
+              <input id="cardFrom" type="text" maxlength="16" value="远方的老友"
+                class="w-full rounded-xl bg-black/25 border border-amber-200/25 px-3 py-2 text-xs text-amber-50 outline-none focus:border-amber-300" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-amber-200/75 mb-1">贺卡风格</label>
+            <div class="grid grid-cols-2 gap-1.5 text-xs">
+              <button data-card-style="indigo" class="card-style-btn py-1.5 rounded-xl border border-amber-300 bg-amber-300/20 text-amber-100">雪夜点灯</button>
+              <button data-card-style="plum" class="card-style-btn py-1.5 rounded-xl border border-amber-200/20 bg-black/20 text-amber-100/80">红梅晨曦</button>
+              <button data-card-style="ink" class="card-style-btn py-1.5 rounded-xl border border-amber-200/20 bg-black/20 text-amber-100/80">素笺水墨</button>
+              <button data-card-style="crimson" class="card-style-btn py-1.5 rounded-xl border border-amber-200/20 bg-black/20 text-amber-100/80">朱红贺岁</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs text-amber-200/75">祝福文案</label>
+              <button id="randomQuoteBtn" class="text-xs text-amber-300 hover:underline">🎲 换一句诗意祝福</button>
+            </div>
+            <textarea id="cardMsg" rows="3" maxlength="90"
+              class="w-full rounded-xl bg-black/25 border border-amber-200/25 px-3 py-2 text-xs text-amber-50 leading-relaxed outline-none focus:border-amber-300 resize-none">天时人事日相催，冬至阳生春又来。愿你冬日有热粥与灯光，岁末有团圆与安康。</textarea>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="downloadPngBtn" class="flex-1 btn-warm py-2.5 px-3 rounded-xl text-xs shadow-lg">⬇️ 下载高清贺卡 PNG</button>
+            <button id="copyTextBtn" class="glass-panel py-2.5 px-3 rounded-xl text-xs text-amber-100 hover:bg-amber-300/20">复制文案</button>
+            <button id="copyLinkBtn" class="glass-panel py-2.5 px-3 rounded-xl text-xs text-amber-100 hover:bg-amber-300/20">分享链接</button>
+          </div>
+        </div>
+
+        <!-- Live Card Preview -->
+        <div class="flex flex-col items-center">
+          <div id="cardPreviewBox" class="w-full aspect-[4/5] max-w-[300px] rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden shadow-2xl border border-amber-200/30 transition-all duration-300"
+            style="background: linear-gradient(160deg, #101d3b 0%, #1d2951 55%, #3b2638 100%);">
+            <!-- Decorative Stars/Moon inside preview -->
+            <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-amber-200/20 blur-xl pointer-events-none"></div>
+            <div class="absolute bottom-4 left-4 w-20 h-20 rounded-full bg-rose-400/15 blur-xl pointer-events-none"></div>
+
+            <div class="flex items-start justify-between relative z-10">
+              <div>
+                <div class="text-xs tracking-[0.22em] opacity-75">2026 · 丙午冬至</div>
+                <div class="font-serif-cn text-2xl font-bold tracking-[0.18em] mt-1">冬至安康</div>
+              </div>
+              <div class="seal-stamp font-serif-cn">阳生</div>
+            </div>
+
+            <div class="relative z-10 my-auto py-4">
+              <div class="text-xs opacity-80 mb-2 font-serif-cn">致：<span id="prevTo" class="font-semibold">亲爱的你</span></div>
+              <p id="prevMsg" class="font-serif-cn text-sm leading-loose tracking-wide">天时人事日相催，冬至阳生春又来。愿你冬日有热粥与灯光，岁末有团圆与安康。</p>
+            </div>
+
+            <div class="flex items-end justify-between relative z-10 border-t border-current/20 pt-3">
+              <div class="text-xs opacity-70">昼短夜长 · 暖意归心</div>
+              <div class="text-xs font-serif-cn font-semibold">—— <span id="prevFrom">远方的老友</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Glass Dock Navigation -->
+  <nav id="bottomDock" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-full p-1.5 flex items-center gap-1 max-w-[96vw] overflow-x-auto no-scrollbar">
+    <button data-tab="home" class="dock-btn px-3 sm:px-4 py-2 rounded-full text-xs whitespace-nowrap transition bg-amber-300/25 text-amber-100 font-medium">✨ 首页</button>
+    <button data-tab="lantern" class="dock-btn px-3 sm:px-4 py-2 rounded-full text-xs whitespace-nowrap transition text-amber-100/75 hover:text-amber-100">🏮 祈福灯</button>
+    <button data-tab="food" class="dock-btn px-3 sm:px-4 py-2 rounded-full text-xs whitespace-nowrap transition text-amber-100/75 hover:text-amber-100">🥟 饺子/汤圆</button>
+    <button data-tab="plum" class="dock-btn px-3 sm:px-4 py-2 rounded-full text-xs whitespace-nowrap transition text-amber-100/75 hover:text-amber-100">🌸 消寒图</button>
+    <button data-tab="card" class="dock-btn px-3 sm:px-4 py-2 rounded-full text-xs whitespace-nowrap transition text-amber-100/75 hover:text-amber-100">📜 贺卡工坊</button>
+  </nav>
+
+  <!-- Floating Lantern Wish Popover -->
+  <div id="wishPopover" class="hidden fixed z-30 glass-panel rounded-2xl px-4 py-3 max-w-[260px] pointer-events-none fade-up">
+    <div class="flex items-center gap-1.5 text-xs text-amber-300 font-serif-cn mb-1">
+      <span>🏮</span><span>来自夜空的心愿</span>
+    </div>
+    <div id="wishPopoverText" class="font-serif-cn text-sm text-amber-50 leading-relaxed"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-full px-4 py-2 text-xs text-amber-100 shadow-2xl fade-up"></div>
+
+  <script>
+    (() => {
+      // ================== State & Data ==================
+      const params = new URLSearchParams(location.search);
+      const BLESSING_QUOTES = [
+        '天时人事日相催，冬至阳生春又来。愿你冬日有热粥与灯光，岁末有团圆与安康。',
+        '冬至大如年，人间小团圆。愿这一碗人间烟火，暖透你往后的四季晴朗。',
+        '昼晷已云极，宵漏自此长。愿你在最长的夜里，遇见最温柔的光。',
+        '雪落无声，山河静好。愿今年所有的遗憾，都是明年惊喜的铺垫。',
+        '一岁一冬至，一灯一相思。愿父母康健无忧，愿好友常伴左右，愿你自在如风。',
+        '寒极阳生，春信渐近。愿你心怀滚烫，无畏风霜，所求皆如愿，所行皆坦途。',
+        '吃一碗饺子暖胃，饮一盏清茶暖心。冬至快乐，祝你平安喜乐，钱包鼓鼓！',
+        '窗外风雪正紧，屋内灯火可亲。愿有人问你粥可温，有人与你立黄昏。',
+      ];
+
+      const DUMPLING_FLAVORS = [
+        { name: '铜钱馅', icon: '🪙', desc: '咬到好运铜钱！新岁财运亨通、正财偏财都向你招手。' },
+        { name: '红枣馅', icon: '🍯', desc: '甜润红枣入馅，愿你往后日子甜甜蜜蜜、早早遇见美好。' },
+        { name: '花生馅', icon: '🥜', desc: '传统吉兆「长生果」，祝你与家人身康体健、岁岁常安。' },
+        { name: '糖果馅', icon: '🍬', desc: '甜甜惊喜爆发！愿你的每一天都有意想不到的小确幸。' },
+        { name: '锦鲤馅', icon: '🐟', desc: '隐藏款锦鲤饺！愿你心想事成，考试工作一路绿灯。' },
+      ];
+
+      const TANGYUAN_FLAVORS = [
+        { name: '黑芝麻', icon: '⚫', desc: '浓香流心黑芝麻，愿你乌黑亮丽、事事顺心、元气满满。' },
+        { name: '桂花酒酿', icon: '🌼', desc: '清甜桂花配微醺酒酿，愿你生活如诗如画，温柔又自在。' },
+        { name: '花生流心', icon: '🥣', desc: '绵密花生酱暖彻心扉，愿你福气生花、好事连连。' },
+        { name: '红豆沙', icon: '🫘', desc: '相思红豆熬成沙，愿你被深深偏爱，人间处处皆暖意。' },
+        { name: '白桃锦鲤', icon: '🍑', desc: '限定幸运汤圆！咬开满口清甜，新岁桃花好运双丰收。' },
+      ];
+
+      const PLUM_STAGES = [
+        '待点第一九 · 寒意初凝',
+        '一九 · 一九二九不出手',
+        '二九 · 炉火温酒话桑麻',
+        '三九 · 三九四九冰上走',
+        '四九 · 瑞雪映檐待梅香',
+        '五九 · 五九六九沿河看柳',
+        '六九 · 冰消水暖雁归迟',
+        '七九 · 七九河开微风起',
+        '八九 · 八九雁来草木苏',
+        '九九 · 春风已到，万象更新！',
+      ];
+
+      const CARD_STYLES = {
+        indigo: {
+          name: '雪夜点灯',
+          bg: 'linear-gradient(160deg, #101d3b 0%, #1d2951 55%, #3b2638 100%)',
+          c1: '#101d3b', c2: '#1d2951', c3: '#3b2638',
+          text: '#fdf6e3', sub: 'rgba(253,246,227,0.78)', accent: '#f5b963',
+        },
+        plum: {
+          name: '红梅晨曦',
+          bg: 'linear-gradient(160deg, #4b2138 0%, #7d364f 52%, #d08c70 100%)',
+          c1: '#4b2138', c2: '#7d364f', c3: '#d08c70',
+          text: '#fff7ee', sub: 'rgba(255,247,238,0.82)', accent: '#ffd59a',
+        },
+        ink: {
+          name: '素笺水墨',
+          bg: 'linear-gradient(160deg, #f3ede0 0%, #e7dcc8 100%)',
+          c1: '#f3ede0', c2: '#e7dcc8', c3: '#dfd1b8',
+          text: '#2c221b', sub: 'rgba(44,34,27,0.72)', accent: '#b83b32',
+        },
+        crimson: {
+          name: '朱红贺岁',
+          bg: 'linear-gradient(160deg, #7a1c1d 0%, #a52a2a 60%, #c84b31 100%)',
+          c1: '#7a1c1d', c2: '#a52a2a', c3: '#c84b31',
+          text: '#fff3d9', sub: 'rgba(255,243,217,0.82)', accent: '#f7d08a',
+        },
+      };
+
+      const INITIAL_WISHES = [
+        '岁岁平安，家人安康',
+        '冬至快乐，万事顺遂',
+        '愿明年比今年更温柔',
+        '吃好喝好，长生不老',
+        '所念皆星河，所得皆所愿',
+      ];
+
+      const state = {
+        activeTab: 'home',
+        dawnTheme: false,
+        zenMode: false,
+        musicOn: false,
+        warmth: 12,
+        foodMode: 'dumpling',
+        collected: { dumpling: new Set(), tangyuan: new Set() },
+        plumLit: Array(9).fill(false),
+        cardStyle: params.get('theme') && CARD_STYLES[params.get('theme')] ? params.get('theme') : 'indigo',
+        to: params.get('to') || '亲爱的你',
+        from: params.get('from') || '远方的老友',
+        msg: params.get('msg') || BLESSING_QUOTES[0],
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(text) {
+        const el = $('toast');
+        el.textContent = text;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function addWarmth(n = 1) {
+        state.warmth += n;
+        $('warmthScore').textContent = state.warmth;
+      }
+
+      // ================== Web Audio API Pentatonic Music & Chimes ==================
+      let audioCtx = null;
+      let musicTimer = null;
+      const PENTATONIC = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playChime(freq = 523.25, duration = 1.6, volume = 0.08) {
+        if (!audioCtx && !state.musicOn) return;
+        try {
+          ensureAudio();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.05);
+        } catch {}
+      }
+
+      function toggleMusic() {
+        state.musicOn = !state.musicOn;
+        $('musicIcon').textContent = state.musicOn ? '🎵' : '🔇';
+        $('musicLabel').textContent = state.musicOn ? '奏鸣中' : '古韵';
+        if (state.musicOn) {
+          ensureAudio();
+          const melody = [0, 2, 3, 5, 4, 3, 2, 3, 0, 1, 2, 4, 3, 2, 1, 0];
+          let step = 0;
+          const tick = () => {
+            if (!state.musicOn) return;
+            const noteIdx = melody[step % melody.length];
+            playChime(PENTATONIC[noteIdx], 2.4, 0.06);
+            if (step % 4 === 0) playChime(PENTATONIC[noteIdx] / 2, 3.2, 0.035);
+            step++;
+          };
+          tick();
+          musicTimer = setInterval(tick, 1450);
+          showToast('已开启冬至五声古韵');
+        } else {
+          clearInterval(musicTimer);
+          showToast('已暂停背景音');
+        }
+      }
+
+      // ================== Full-Screen Canvas Scene ==================
+      const canvas = $('skyCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let mouse = { x: W * 0.5, y: H * 0.5, vx: 0 };
+
+      const stars = [];
+      const snowflakes = [];
+      const lanterns = [];
+      const sparkles = [];
+      const petals = []; // falling red plum petals celebration
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = `${W}px`;
+        canvas.style.height = `${H}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initScene() {
+        resizeCanvas();
+        stars.length = 0;
+        for (let i = 0; i < 110; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H * 0.72,
+            r: Math.random() * 1.6 + 0.4,
+            a: Math.random(),
+            sp: Math.random() * 0.015 + 0.005,
+          });
+        }
+        snowflakes.length = 0;
+        for (let i = 0; i < 120; i++) {
+          snowflakes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: Math.random() * 2.4 + 0.8,
+            vy: Math.random() * 0.75 + 0.25,
+            vx: (Math.random() - 0.5) * 0.35,
+            sway: Math.random() * Math.PI * 2,
+            a: Math.random() * 0.65 + 0.25,
+          });
+        }
+        lanterns.length = 0;
+        INITIAL_WISHES.forEach((w, idx) => {
+          spawnLantern(w, {
+            x: W * (0.14 + (idx * 0.18) % 0.78),
+            y: H * (0.2 + Math.random() * 0.48),
+            scale: 0.62 + Math.random() * 0.38,
+          });
+        });
+      }
+
+      function spawnLantern(wish, opts = {}) {
+        lanterns.push({
+          wish: wish || '冬至平安喜乐',
+          x: opts.x ?? (W * 0.2 + Math.random() * W * 0.6),
+          y: opts.y ?? (H + 40),
+          vy: -(0.32 + Math.random() * 0.32),
+          swayOffset: Math.random() * Math.PI * 2,
+          swaySpeed: 0.008 + Math.random() * 0.008,
+          scale: opts.scale ?? (0.78 + Math.random() * 0.32),
+          flicker: Math.random() * Math.PI * 2,
+        });
+        if (lanterns.length > 26) lanterns.shift();
+        $('lanternCount').textContent = lanterns.length;
+      }
+
+      function burstSparkles(x, y, count = 18, isPetal = false) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const sp = Math.random() * 2.8 + 0.8;
+          if (isPetal) {
+            petals.push({
+              x, y,
+              vx: Math.cos(ang) * sp * 1.4,
+              vy: Math.sin(ang) * sp - 1.5,
+              r: Math.random() * 5 + 4,
+              rot: Math.random() * Math.PI * 2,
+              vr: (Math.random() - 0.5) * 0.08,
+              life: 1,
+            });
+          } else {
+            sparkles.push({
+              x, y,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp,
+              r: Math.random() * 2.4 + 1,
+              life: 1,
+              hue: 35 + Math.random() * 25,
+            });
+          }
+        }
+      }
+
+      function triggerPetalRain() {
+        for (let i = 0; i < 65; i++) {
+          petals.push({
+            x: Math.random() * W,
+            y: -20 - Math.random() * 240,
+            vx: (Math.random() - 0.5) * 1.2,
+            vy: Math.random() * 1.4 + 0.9,
+            r: Math.random() * 5 + 4,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.06,
+            life: 1.8,
+          });
+        }
+      }
+
+      function drawBackground() {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        if (state.dawnTheme) {
+          g.addColorStop(0, '#2a1830');
+          g.addColorStop(0.48, '#6a2e4c');
+          g.addColorStop(0.8, '#b85c5c');
+          g.addColorStop(1, '#e8a27a');
+        } else {
+          g.addColorStop(0, '#070e21');
+          g.addColorStop(0.5, '#111f3f');
+          g.addColorStop(0.82, '#232946');
+          g.addColorStop(1, '#3b2838');
+        }
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft Aurora / Horizon Mist
+        const glow = ctx.createRadialGradient(W * 0.5, H * 0.9, 10, W * 0.5, H * 0.9, Math.max(W, H) * 0.65);
+        glow.addColorStop(0, state.dawnTheme ? 'rgba(255, 204, 148, 0.35)' : 'rgba(235, 160, 82, 0.14)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawMoon(t) {
+        const mx = W * (W < 640 ? 0.8 : 0.78);
+        const my = H * 0.2;
+        const mr = Math.min(W, H) * 0.065;
+
+        const halo = ctx.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 4.2);
+        halo.addColorStop(0, state.dawnTheme ? 'rgba(255, 232, 198, 0.38)' : 'rgba(255, 232, 180, 0.24)');
+        halo.addColorStop(1, 'rgba(255, 232, 180, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, mr * 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff3d6';
+        ctx.beginPath();
+        ctx.arc(mx, my, mr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawMountainsAndRoof() {
+        // Distant misty mountain
+        ctx.fillStyle = state.dawnTheme ? 'rgba(58, 25, 42, 0.55)' : 'rgba(13, 21, 40, 0.68)';
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, H * 0.78);
+        ctx.quadraticCurveTo(W * 0.22, H * 0.67, W * 0.45, H * 0.79);
+        ctx.quadraticCurveTo(W * 0.72, H * 0.64, W, H * 0.76);
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Foreground snowy ridge
+        ctx.fillStyle = state.dawnTheme ? '#2d1522' : '#0a1224';
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, H * 0.87);
+        ctx.quadraticCurveTo(W * 0.3, H * 0.81, W * 0.62, H * 0.88);
+        ctx.quadraticCurveTo(W * 0.85, H * 0.83, W, H * 0.86);
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Traditional Eaves Silhouette on Left Edge
+        if (W >= 540) {
+          ctx.save();
+          ctx.fillStyle = state.dawnTheme ? '#26111c' : '#060c18';
+          ctx.beginPath();
+          ctx.moveTo(0, H * 0.62);
+          ctx.quadraticCurveTo(95, H * 0.65, 168, H * 0.605);
+          ctx.lineTo(154, H * 0.645);
+          ctx.lineTo(0, H * 0.67);
+          ctx.closePath();
+          ctx.fill();
+
+          // Warm hanging lantern on eave
+          const lx = 132, ly = H * 0.675;
+          ctx.strokeStyle = 'rgba(255, 210, 140, 0.5)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(lx, H * 0.635);
+          ctx.lineTo(lx, ly - 12);
+          ctx.stroke();
+
+          const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, 44);
+          lg.addColorStop(0, 'rgba(255, 175, 95, 0.65)');
+          lg.addColorStop(1, 'rgba(255, 120, 60, 0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 44, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#d94836';
+          ctx.beginPath();
+          ctx.ellipse(lx, ly, 12, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffd584';
+          ctx.beginPath();
+          ctx.ellipse(lx, ly, 6, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawLantern(l, t) {
+        const x = l.x + Math.sin(t * l.swaySpeed + l.swayOffset) * 18;
+        const y = l.y;
+        const s = l.scale;
+        const pulse = 0.88 + Math.sin(t * 0.05 + l.flicker) * 0.12;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+
+        // Ambient glow
+        const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 64 * pulse);
+        halo.addColorStop(0, 'rgba(255, 200, 110, 0.55)');
+        halo.addColorStop(0.5, 'rgba(240, 125, 65, 0.18)');
+        halo.addColorStop(1, 'rgba(240, 125, 65, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, 64 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lantern paper body
+        const bodyGrad = ctx.createLinearGradient(0, -24, 0, 22);
+        bodyGrad.addColorStop(0, '#f07843');
+        bodyGrad.addColorStop(0.55, '#f6b352');
+        bodyGrad.addColorStop(1, '#fff1b8');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(-14, -22);
+        ctx.quadraticCurveTo(-22, -4, -12, 20);
+        ctx.lineTo(12, 20);
+        ctx.quadraticCurveTo(22, -4, 14, -22);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bottom flame core
+        ctx.fillStyle = '#fff9df';
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 6, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Store hit box in screen space for click inspection
+        l._sx = x;
+        l._sy = y;
+        l._sr = 28 * s;
+
+        ctx.restore();
+      }
+
+      let frame = 0;
+      function animate() {
+        frame++;
+        drawBackground();
+        drawMoon(frame);
+
+        // Stars
+        stars.forEach(s => {
+          s.a += s.sp;
+          const alpha = 0.25 + Math.abs(Math.sin(s.a)) * 0.7;
+          ctx.fillStyle = `rgba(255, 245, 220, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        drawMountainsAndRoof();
+
+        // Sky Lanterns
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          const l = lanterns[i];
+          l.y += l.vy;
+          drawLantern(l, frame);
+          if (l.y < -90) {
+            l.y = H + 70;
+            l.x = W * (0.12 + Math.random() * 0.76);
+          }
+        }
+
+        // Snowflakes reacting softly to pointer breeze
+        const breeze = mouse.vx * 0.04;
+        snowflakes.forEach(f => {
+          f.sway += 0.015;
+          f.x += f.vx + Math.sin(f.sway) * 0.35 + breeze;
+          f.y += f.vy;
+          if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
+          if (f.x > W + 8) f.x = -8;
+          if (f.x < -8) f.x = W + 8;
+
+          ctx.fillStyle = `rgba(255, 250, 240, ${f.a})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        mouse.vx *= 0.92;
+
+        // Golden Click Sparkles
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const p = sparkles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.03;
+          p.life -= 0.022;
+          if (p.life <= 0) { sparkles.splice(i, 1); continue; }
+          ctx.fillStyle = `hsla(${p.hue}, 95%, 75%, ${p.life})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Red Plum Petals
+        for (let i = petals.length - 1; i >= 0; i--) {
+          const p = petals[i];
+          p.x += p.vx + Math.sin(frame * 0.03 + i) * 0.6;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.life -= 0.008;
+          if (p.life <= 0 || p.y > H + 30) { petals.splice(i, 1); continue; }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.min(1, p.life);
+          ctx.fillStyle = '#e86f7c';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // Pointer interactivity on sky
+      window.addEventListener('pointermove', (e) => {
+        mouse.vx = e.clientX - mouse.x;
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+
+      canvas.addEventListener('click', (e) => {
+        const hit = [...lanterns].reverse().find(l => {
+          const dx = e.clientX - (l._sx || 0);
+          const dy = e.clientY - (l._sy || 0);
+          return Math.hypot(dx, dy) <= (l._sr || 28);
+        });
+        if (hit) {
+          $('wishPopoverText').textContent = hit.wish;
+          const pop = $('wishPopover');
+          pop.style.left = `${Math.min(W - 275, Math.max(12, e.clientX - 100))}px`;
+          pop.style.top = `${Math.max(60, e.clientY - 88)}px`;
+          pop.classList.remove('hidden');
+          clearTimeout(canvas._pt);
+          canvas._pt = setTimeout(() => pop.classList.add('hidden'), 3200);
+          playChime(PENTATONIC[4], 1.8, 0.08);
+          burstSparkles(e.clientX, e.clientY, 12);
+        } else {
+          burstSparkles(e.clientX, e.clientY, 20);
+          playChime(PENTATONIC[Math.floor(Math.random() * PENTATONIC.length)], 1.2, 0.05);
+          addWarmth(1);
+        }
+      });
+
+      // ================== UI Tab Switching ==================
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `view-${tab}`);
+        });
+        document.querySelectorAll('.dock-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.className = `dock-btn px-3 sm:px-4 py-2 rounded-full text-xs whitespace-nowrap transition ${active ? 'bg-amber-300/25 text-amber-100 font-medium border border-amber-300/35' : 'text-amber-100/75 hover:text-amber-100 border border-transparent'}`;
+        });
+      }
+
+      document.querySelectorAll('.dock-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+      });
+
+      // Top Controls
+      $('themeToggleBtn').addEventListener('click', () => {
+        state.dawnTheme = !state.dawnTheme;
+        document.body.classList.toggle('dawn-theme', state.dawnTheme);
+        $('themeIcon').textContent = state.dawnTheme ? '🌸' : '🌙';
+        showToast(state.dawnTheme ? '已切换至「红梅晨曦」' : '已切换至「雪夜点灯」');
+      });
+      $('musicToggleBtn').addEventListener('click', toggleMusic);
+      $('zenToggleBtn').addEventListener('click', () => {
+        state.zenMode = !state.zenMode;
+        $('mainStage').classList.toggle('opacity-0', state.zenMode);
+        $('mainStage').classList.toggle('pointer-events-none', state.zenMode);
+        $('bottomDock').classList.toggle('opacity-30', state.zenMode);
+        $('zenIcon').textContent = state.zenMode ? '🙈' : '👁';
+        showToast(state.zenMode ? '进入纯享雪夜（再次点击眼睛恢复）' : '已恢复互动面板');
+      });
+
+      // ================== Lantern Wish Studio ==================
+      document.querySelectorAll('.wish-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $('wishInput').value = btn.textContent;
+        });
+      });
+
+      $('launchLanternBtn').addEventListener('click', () => {
+        const text = $('wishInput').value.trim() || '冬至平安喜乐，万事胜意';
+        spawnLantern(text, { x: W * (0.28 + Math.random() * 0.44), y: H - 40, scale: 0.95 });
+        burstSparkles(W * 0.5, H * 0.72, 26);
+        playChime(PENTATONIC[5], 2.2, 0.09);
+        addWarmth(5);
+        $('wishInput').value = '';
+        showToast('🏮 祈福灯已带着你的心愿升空！');
+      });
+
+      $('launchBurstBtn').addEventListener('click', () => {
+        ['平安顺遂', '冬日暖阳', '未来可期'].forEach((w, idx) => {
+          setTimeout(() => {
+            spawnLantern(w, { x: W * (0.25 + idx * 0.25), y: H - 20, scale: 0.85 });
+            playChime(PENTATONIC[idx + 2], 1.8, 0.07);
+          }, idx * 260);
+        });
+        addWarmth(12);
+        showToast('✨ 三盏祝福灯齐飞，冬至安康！');
+      });
+
+      // ================== Food Lucky Draw ==================
+      function renderFoodUI() {
+        const isDump = state.foodMode === 'dumpling';
+        $('foodEmoji').textContent = isDump ? '🥟' : '🥣';
+        const list = isDump ? DUMPLING_FLAVORS : TANGYUAN_FLAVORS;
+        const col = state.collected[state.foodMode];
+        $('foodCollectCount').textContent = `${col.size} / ${list.length}`;
+        $('foodBadges').innerHTML = list.map(item => {
+          const got = col.has(item.name);
+          return `<span class="text-xs px-2 py-0.5 rounded-full border ${got ? 'bg-amber-300/25 border-amber-300/45 text-amber-100' : 'bg-black/20 border-amber-200/15 text-amber-200/40'}">${got ? item.icon + ' ' + item.name : '？'}</span>`;
+        }).join('');
+        document.querySelectorAll('.food-mode-btn').forEach(btn => {
+          const active = btn.dataset.foodMode === state.foodMode;
+          btn.className = `food-mode-btn px-3 py-1 rounded-full transition ${active ? 'bg-amber-400/90 text-amber-950 font-semibold' : 'text-amber-100'}`;
+        });
+      }
+
+      document.querySelectorAll('.food-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.foodMode = btn.dataset.foodMode;
+          renderFoodUI();
+          $('foodFlavorTitle').textContent = state.foodMode === 'dumpling'
+            ? '北方冬至 · 热腾腾的手工水饺'
+            : '南方冬至 · 软糯香甜的桂花汤圆';
+          $('foodFlavorDesc').textContent = '轻点左侧热碗，随机品尝一颗蕴含好运祝福的美味！';
+        });
+      });
+
+      $('scoopFoodBtn').addEventListener('click', () => {
+        const list = state.foodMode === 'dumpling' ? DUMPLING_FLAVORS : TANGYUAN_FLAVORS;
+        const pick = list[Math.floor(Math.random() * list.length)];
+        const col = state.collected[state.foodMode];
+        const isNew = !col.has(pick.name);
+        col.add(pick.name);
+        $('foodFlavorTitle').textContent = `${pick.icon} 咬开「${pick.name}」${isNew ? ' · 新解锁！' : ''}`;
+        $('foodFlavorDesc').textContent = pick.desc;
+        renderFoodUI();
+        burstSparkles(W * 0.5, H * 0.5, 22);
+        playChime(PENTATONIC[Math.floor(Math.random() * PENTATONIC.length)], 1.6, 0.08);
+        addWarmth(isNew ? 8 : 3);
+        if (col.size === list.length && isNew) {
+          triggerPetalRain();
+          showToast('🎉 已集齐全部冬至幸运馅料！');
+        }
+      });
+
+      // ================== Nine-Nine Plum Blossom Chart ==================
+      function renderPlumChart() {
+        const svg = $('plumSvg');
+        let html = '<circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,220,170,0.16)" stroke-dasharray="3 5" />';
+        for (let i = 0; i < 9; i++) {
+          const deg = i * 40 - 90;
+          const lit = state.plumLit[i];
+          html += `
+            <g class="petal-btn" data-petal="${i}" transform="rotate(${deg} 100 100)">
+              <path d="M100 72 C84 52, 82 22, 100 18 C118 22, 116 52, 100 72 Z"
+                fill="${lit ? '#e05a47' : 'rgba(255,240,220,0.16)'}"
+                stroke="${lit ? '#ffd59a' : 'rgba(255,230,190,0.35)'}"
+                stroke-width="1.5" />
+              <circle cx="100" cy="36" r="${lit ? 2.5 : 1.5}" fill="${lit ? '#fff2cc' : 'rgba(255,255,255,0.25)'}" />
+            </g>
+          `;
+        }
+        html += `<circle cx="100" cy="100" r="24" fill="rgba(18,22,40,0.75)" stroke="rgba(255,215,150,0.35)" stroke-width="1.5" />`;
+        svg.innerHTML = html;
+
+        const count = state.plumLit.filter(Boolean).length;
+        $('plumCenterCount').textContent = `${count}/9`;
+        $('plumStageLabel').textContent = PLUM_STAGES[count];
+
+        svg.querySelectorAll('[data-petal]').forEach(el => {
+          el.addEventListener('click', () => {
+            const idx = Number(el.dataset.petal);
+            if (!state.plumLit[idx]) {
+              state.plumLit[idx] = true;
+              addWarmth(4);
+              playChime(PENTATONIC[idx % PENTATONIC.length], 1.8, 0.08);
+              const nextCount = state.plumLit.filter(Boolean).length;
+              if (nextCount === 9) {
+                triggerPetalRain();
+                $('plumPoem').innerHTML = '九瓣尽染，春风已至！<br />愿你越过漫长冬夜，迎来满目繁花。';
+                showToast('🌸 九九消寒完成！春风将至，漫天花雨！');
+              }
+            }
+            renderPlumChart();
+          });
+        });
+      }
+
+      $('resetPlumBtn').addEventListener('click', () => {
+        state.plumLit = Array(9).fill(false);
+        $('plumPoem').innerHTML = '一九二九不出手，三九四九冰上走。<br />轻点每片花瓣，亲手将冬夜染成早春红梅。';
+        renderPlumChart();
+      });
+
+      // ================== Custom Greeting Card Studio ==================
+      function syncCardPreview() {
+        const st = CARD_STYLES[state.cardStyle];
+        const box = $('cardPreviewBox');
+        box.style.background = st.bg;
+        box.style.color = st.text;
+        $('prevTo').textContent = state.to || '亲爱的你';
+        $('prevFrom').textContent = state.from || '远方的老友';
+        $('prevMsg').textContent = state.msg || BLESSING_QUOTES[0];
+        $('heroTo').textContent = state.to || '亲爱的你';
+        $('heroBlessing').textContent = state.msg || BLESSING_QUOTES[0];
+
+        document.querySelectorAll('.card-style-btn').forEach(btn => {
+          const active = btn.dataset.cardStyle === state.cardStyle;
+          btn.className = `card-style-btn py-1.5 rounded-xl border text-xs transition ${active ? 'border-amber-300 bg-amber-300/25 text-amber-100 font-semibold' : 'border-amber-200/20 bg-black/20 text-amber-100/80'}`;
+        });
+      }
+
+      $('cardTo').value = state.to;
+      $('cardFrom').value = state.from;
+      $('cardMsg').value = state.msg;
+
+      $('cardTo').addEventListener('input', (e) => { state.to = e.target.value; syncCardPreview(); });
+      $('cardFrom').addEventListener('input', (e) => { state.from = e.target.value; syncCardPreview(); });
+      $('cardMsg').addEventListener('input', (e) => { state.msg = e.target.value; syncCardPreview(); });
+
+      document.querySelectorAll('.card-style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.cardStyle = btn.dataset.cardStyle;
+          syncCardPreview();
+        });
+      });
+
+      $('randomQuoteBtn').addEventListener('click', () => {
+        const q = BLESSING_QUOTES[Math.floor(Math.random() * BLESSING_QUOTES.length)];
+        state.msg = q;
+        $('cardMsg').value = q;
+        syncCardPreview();
+        playChime(PENTATONIC[3], 1.2, 0.06);
+      });
+
+      // High-Res PNG Export via Offscreen Canvas
+      $('downloadPngBtn').addEventListener('click', () => {
+        const st = CARD_STYLES[state.cardStyle];
+        const c = document.createElement('canvas');
+        c.width = 960;
+        c.height = 1200;
+        const g = c.getContext('2d');
+
+        // Background
+        const bg = g.createLinearGradient(0, 0, 960, 1200);
+        bg.addColorStop(0, st.c1);
+        bg.addColorStop(0.55, st.c2);
+        bg.addColorStop(1, st.c3);
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 960, 1200);
+
+        // Snow dots decoration
+        for (let i = 0; i < 65; i++) {
+          g.fillStyle = state.cardStyle === 'ink' ? 'rgba(184,59,50,0.12)' : 'rgba(255,245,220,0.28)';
+          g.beginPath();
+          g.arc(Math.random() * 960, Math.random() * 1200, Math.random() * 4 + 1.5, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Subtle inner frame
+        g.strokeStyle = st.sub;
+        g.lineWidth = 3;
+        g.strokeRect(48, 48, 864, 1104);
+
+        // Header
+        g.fillStyle = st.sub;
+        g.font = '28px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.fillText('2026 · 丙午冬至', 96, 146);
+
+        g.fillStyle = st.text;
+        g.font = 'bold 78px "Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
+        g.fillText('冬至安康', 96, 246);
+
+        // Red chop seal
+        g.save();
+        g.translate(810, 160);
+        g.rotate(-0.07);
+        g.strokeStyle = '#d44137';
+        g.lineWidth = 6;
+        g.strokeRect(-42, -42, 84, 84);
+        g.fillStyle = '#d44137';
+        g.font = 'bold 34px "Songti SC", Georgia, serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('阳生', 0, 2);
+        g.restore();
+
+        // To
+        g.fillStyle = st.accent;
+        g.font = '34px "Songti SC", Georgia, serif';
+        g.fillText(`致：${state.to || '亲爱的你'}`, 96, 450);
+
+        // Wrapped message
+        g.fillStyle = st.text;
+        g.font = '40px "Songti SC", "STSong", Georgia, serif';
+        const chars = Array.from(state.msg || BLESSING_QUOTES[0]);
+        let line = '';
+        let y = 540;
+        const maxW = 768;
+        chars.forEach((ch, idx) => {
+          const test = line + ch;
+          if (g.measureText(test).width > maxW || ch === '\n') {
+            g.fillText(line, 96, y);
+            line = ch === '\n' ? '' : ch;
+            y += 72;
+          } else {
+            line = test;
+          }
+          if (idx === chars.length - 1 && line) g.fillText(line, 96, y);
+        });
+
+        // Footer
+        g.strokeStyle = st.sub;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(96, 1020);
+        g.lineTo(864, 1020);
+        g.stroke();
+
+        g.fillStyle = st.sub;
+        g.font = '26px "PingFang SC", sans-serif';
+        g.fillText('昼短夜长 · 暖意归心', 96, 1080);
+
+        g.fillStyle = st.text;
+        g.font = '32px "Songti SC", Georgia, serif';
+        g.textAlign = 'right';
+        g.fillText(`—— ${state.from || '远方的老友'}`, 864, 1082);
+
+        const a = document.createElement('a');
+        a.download = `冬至祝福-${state.to || '朋友'}.png`;
+        a.href = c.toDataURL('image/png');
+        a.click();
+        addWarmth(6);
+        showToast('🎉 高清冬至贺卡 PNG 已保存');
+      });
+
+      $('copyTextBtn').addEventListener('click', () => {
+        const text = `致 ${state.to || '你'}：\n${state.msg}\n—— ${state.from || '朋友'}（2026冬至安康）`;
+        navigator.clipboard?.writeText(text);
+        showToast('已复制祝福文案，快去发送吧');
+      });
+
+      $('copyLinkBtn').addEventListener('click', () => {
+        const url = new URL(location.href);
+        url.searchParams.set('to', state.to);
+        url.searchParams.set('from', state.from);
+        url.searchParams.set('msg', state.msg);
+        url.searchParams.set('theme', state.cardStyle);
+        navigator.clipboard?.writeText(url.toString());
+        showToast('已复制专属祝福链接');
+      });
+
+      // Init
+      window.addEventListener('resize', resizeCanvas);
+      initScene();
+      renderFoodUI();
+      renderPlumChart();
+      syncCardPreview();
+      animate();
+    })();
+  </script>
+</body>
+</html>
